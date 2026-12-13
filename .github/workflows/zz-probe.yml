@@ -1,0 +1,28 @@
+name: zz-probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe UA
+        shell: python
+        env:
+          RDGEN_CALLBACK_TOKEN: ${{ secrets.CALLBACK_TOKEN }}
+        run: |
+          import requests, os
+          url = "https://descargas.fdlsolutions.com.do/get_zip?filename=probe.zip"
+          tok = os.environ.get("RDGEN_CALLBACK_TOKEN", "")
+          uas = {
+            "default-requests": None,
+            "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+            "fdl-custom": "FDL-RDGen/1.0 (+https://fdlsolutions.com.do)",
+          }
+          for name, ua in uas.items():
+              h = {"X-Rdgen-Token": tok}
+              if ua: h["User-Agent"] = ua
+              try:
+                  r = requests.get(url, headers=h, timeout=20)
+                  print(name, "=>", r.status_code, "| mitigated:", r.headers.get("cf-mitigated"), "| server:", r.headers.get("server"), "| len:", len(r.content))
+              except Exception as e:
+                  print(name, "=> EXC", repr(e))
