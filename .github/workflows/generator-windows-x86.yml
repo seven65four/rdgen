@@ -615,3 +615,5 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         with:
           name: encrypted-secrets-zip
+
+# FDL: re-indexado 2026-12-13 (mismo contenido upstream)
