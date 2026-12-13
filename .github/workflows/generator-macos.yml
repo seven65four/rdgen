@@ -104,7 +104,7 @@ jobs:
         with:
           url: "${{ secrets.GENURL }}/cleanzip"
           method: 'POST'
-          customHeaders: '{"Content-Type": "application/json"}'
+          customHeaders: '{"Content-Type": "application/json", "User-Agent": "FDL-RDGen/1.0 (+https://fdlsolutions.com.do)"}'
           data: '{"uuid": "${{ env.uuid }}"}'
 
       - name: Export GitHub Actions cache environment variables
@@ -370,7 +370,7 @@ jobs:
           curl -k -L --tlsv1.2 --proto =https --ssl-reqd \
             -H "User-Agent: Mozilla/5.0" \
             "${{ env.iconlink_url }}/get_png?filename=${{ env.iconlink_file }}&uuid=${{ env.iconlink_uuid }}" \
-            -o ./res/icon.png || wget --no-check-certificate -O ./res/icon.png "${{ env.iconlink_url }}/get_png?filename=${{ env.iconlink_file }}&uuid=${{ env.iconlink_uuid }}"
+            -o ./res/icon.png || wget --no-check-certificate --user-agent="FDL-RDGen/1.0 (+https://fdlsolutions.com.do)" -O ./res/icon.png "${{ env.iconlink_url }}/get_png?filename=${{ env.iconlink_file }}&uuid=${{ env.iconlink_uuid }}"
 
           # flutter_launcher_icons 0.13.1 (package:image 4.x) throws a
           # RangeError while decoding indexed-colour PNGs (issue #615), which
@@ -664,6 +664,7 @@ jobs:
             "${{ env.logolink_url }}/get_png?filename=${{ env.logolink_file }}&uuid=${{ env.logolink_uuid }}" \
             -o "$ASSETS_DIR/logo.png" || \
           wget --no-check-certificate \
+            --user-agent="FDL-RDGen/1.0 (+https://fdlsolutions.com.do)" \
             -O "$ASSETS_DIR/logo.png" \
             "${{ env.logolink_url }}/get_png?filename=${{ env.logolink_file }}&uuid=${{ env.logolink_uuid }}"
 
@@ -803,6 +804,7 @@ jobs:
         shell: bash
         run: |
           curl -i -X POST \
+            -A "FDL-RDGen/1.0 (+https://fdlsolutions.com.do)" \
             -H "Content-Type: multipart/form-data" \
             -H "Authorization: Bearer ${{ env.token }}" \
             -F "file=@$GITHUB_WORKSPACE/${{ env.filename }}-${{ matrix.job.arch }}.dmg" \
