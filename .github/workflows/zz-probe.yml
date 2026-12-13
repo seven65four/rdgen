@@ -1,0 +1,20 @@
+name: zz-probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe UA
+        shell: python
+        env:
+          RDGEN_CALLBACK_TOKEN: ${{ secrets.CALLBACK_TOKEN }}
+        run: |
+          import requests, os
+          url = "https://descargas.fdlsolutions.com.do/get_zip?filename=probe.zip"
+          tok = os.environ.get("RDGEN_CALLBACK_TOKEN", "")
+          for name, ua in {"python-requests": None, "curl": "curl/8.5.0"}.items():
+              h = {"X-Rdgen-Token": tok}
+              if ua: h["User-Agent"] = ua
+              r = requests.get(url, headers=h, timeout=20)
+              print("RESULT", name, "=>", r.status_code, "| mitigated:", r.headers.get("cf-mitigated"), "| len:", len(r.content))
