@@ -1,0 +1,31 @@
+name: Debug get_zip
+on:
+  workflow_dispatch:
+    inputs:
+      filename:
+        description: Nombre del zip a consultar (sin descargar contenido)
+        required: true
+        type: string
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe get_zip
+        env:
+          RDGEN_CALLBACK_TOKEN: ${{ secrets.CALLBACK_TOKEN }}
+          FILENAME: ${{ inputs.filename }}
+        run: |
+          python3 - <<'PY'
+          import os, requests
+          token = os.environ.get("RDGEN_CALLBACK_TOKEN", "")
+          url = "https://descargas.fdlsolutions.com.do/get_zip?filename=" + os.environ["FILENAME"]
+          r = requests.get(url, headers={"X-Rdgen-Token": token}, timeout=20)
+          print("status:", r.status_code)
+          print("server:", r.headers.get("server"))
+          print("cf-ray:", r.headers.get("cf-ray"))
+          print("cf-mitigated:", r.headers.get("cf-mitigated"))
+          print("content-type:", r.headers.get("content-type"))
+          print("token_empty:", token == "")
+          print("body[:300]:", r.text[:300].replace("\n", " "))
+          PY
